@@ -36,6 +36,14 @@ logging.basicConfig(
 )
 
 
+class MonotonicProgressBar(QProgressBar):
+    def setValue(self, value):
+        # Ignore backwards moves; 0 is allowed as a reset
+        if value != 0 and value < self.value():
+            return
+        super().setValue(value)
+
+
 class UI(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -266,7 +274,7 @@ class UI(QMainWindow):
 
         # Centered Perfectly Progress Bar Container
         self.progress_container = QWidget(self.data_analysis_container)
-        self.progress_container.setFixedHeight(140)
+        self.progress_container.setFixedHeight(200)
         self.progress_container.setFixedWidth(400)
         self.progress_container.setContentsMargins(0, 0, 0, 0) # No margins for the progress bar
         # Style via QSS only
@@ -288,10 +296,10 @@ class UI(QMainWindow):
         self.progress_label = QLabel(self.splash_text)
 
         self.progress_label.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom)
-        self.progress_label.setFixedHeight(40)
+        self.progress_label.setFixedHeight(48)
         self.progress_layout.addWidget(self.progress_label, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignBottom)
 
-        self.analysis_progress_bar = QProgressBar(self.progress_container)
+        self.analysis_progress_bar = MonotonicProgressBar(self.progress_container)
         self.analysis_progress_bar.setRange(0, 100)
         self.analysis_progress_bar.setValue(0)
         self.analysis_progress_bar.setFixedHeight(55)

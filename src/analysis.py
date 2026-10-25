@@ -11,6 +11,7 @@ import warnings
 
 # Data Science Imports
 import numpy as np
+
 import pandas as pd
 from scipy.stats import pearsonr
 import decimal
@@ -233,6 +234,11 @@ class AnalysisEngine:
 			self.sample_names = valid_samples[1:]
 			self.num_analytes = len(self.sample_names)
 			logging.info(f"Positive control: {self.positive_control}. Analytes: {self.sample_names}")
+			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
+				self.ui.progress_bar.setValue(10)
+			if hasattr(self.ui, 'set_splash_text'):
+				self.ui.set_splash_text()
+			QApplication.processEvents()
 			self.processed = self.preprocess_all_curves(data)
 			logging.info(f"preprocess_all_curves returned {len(self.processed)} entries: {list(self.processed.keys())}")
 			# If the positive control wasn't processed (edge cases), attempt to smooth it now so analysis can continue
@@ -246,11 +252,6 @@ class AnalysisEngine:
 				except Exception as e:
 					logging.error(f"Failed to recover positive control '{self.positive_control}': {e}")
 					raise ValueError(f"Positive control '{self.positive_control}' not found in processed data after preprocessing.")
-			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-				self.ui.progress_bar.setValue(10)
-			if hasattr(self.ui, 'set_splash_text'):
-				self.ui.set_splash_text()
-			QApplication.processEvents()
 			logging.info(f"CSV file read successfully: {self.filename} | {self.num_analytes} analytes found. | Beginning smoothing..")
 			logging.info("Proceeding to analyze_all_samples after preprocessing.")
 			self.ui._cached_results = self.analyze_all_samples()
@@ -387,26 +388,7 @@ class AnalysisEngine:
 			QApplication.processEvents()
 			sim_start = time.time()
 			
-			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-				self.ui.progress_bar.setValue(65)
-			
-			if hasattr(self.ui, 'set_splash_text'):
-				self.ui.set_splash_text()
-			QApplication.processEvents()
 			sim_score = self._compute_similarity_score(y_ctrl, y_sample)
-			
-			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-				self.ui.progress_bar.setValue(70)
-			
-			if hasattr(self.ui, 'set_splash_text'):
-				self.ui.set_splash_text()
-			QApplication.processEvents()
-			
-			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-				self.ui.progress_bar.setValue(75)
-			
-			if hasattr(self.ui, 'set_splash_text'):
-				self.ui.set_splash_text()
 			QApplication.processEvents()
 			logging.info(f"Similarity score: {sim_score}")
 			
@@ -470,6 +452,10 @@ class AnalysisEngine:
 			# Build reconstructed control by fitting each center and merging
 			# Start with SG baseline and add fitted residuals in windows
 			fitted_ctrl = np.array(y_ctrl_sg, dtype=float)
+			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
+				self.ui.progress_bar.setValue(40)
+				self.ui.set_splash_text()
+			QApplication.processEvents()
 			# apply deconvolution per center and overwrite only masked regions
 			for c in centers:
 				fitted_seg = self.ppr.deconvolve_voigt(x_ctrl, y_ctrl_raw, center_nm=c, window=window, baseline=y_ctrl_sg, sg_win=sg_win_ctrl, sg_poly=sg_poly_ctrl)
@@ -493,7 +479,7 @@ class AnalysisEngine:
 				aligned_order = []
 				fitted_samples = {}
 			if hasattr(self.ui, 'progress_bar'):
-				self.ui.progress_bar.setValue(60)
+				self.ui.progress_bar.setValue(50)
 				self.ui.set_splash_text()
 			QApplication.processEvents()
 			# First pass: perform deconvolution and DTW alignment for all samples and store reconstructed spectra
@@ -529,7 +515,7 @@ class AnalysisEngine:
 				aligned_order.append(name)
 				fitted_samples[name] = np.asarray(fitted_sample, dtype=float)
 				if hasattr(self.ui, 'progress_bar'):
-					progress = 60 + int(30 * (idx+1) / total)
+					progress = 50 + int(20 * (idx+1) / total)
 					self.ui.progress_bar.setValue(progress)
 					self.ui.set_splash_text()
 				QApplication.processEvents()
@@ -546,7 +532,7 @@ class AnalysisEngine:
 			# Compute similarity metrics now that all preprocessing (smoothing, deconv, DTW) is complete
 			metrics_list = []
 			pvals = []
-			for name in self.sample_names:
+			for m_idx, name in enumerate(self.sample_names):
 				if name not in fitted_samples:
 					logging.warning(f"Fitted sample missing for metrics computation: {name}")
 					continue
@@ -554,6 +540,10 @@ class AnalysisEngine:
 				metrics = self.compute_similarity_metrics(y_ctrl_full, fitted_sample)
 				metrics_list.append(metrics)
 				pvals.append(metrics.get('p_value', 1.0))
+				if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
+					self.ui.progress_bar.setValue(70 + int(20 * (m_idx + 1) / max(1, total)))
+					self.ui.set_splash_text()
+				QApplication.processEvents()
 			# Apply FDR correction if we have p-values
 			if len(pvals) > 0:
 				rejected, pvals_corrected = FDRUtils.fdr_correction(pvals, alpha=0.05, method='fdr_bh')
@@ -615,6 +605,10 @@ class AnalysisEngine:
 
 			# End of SAP, unit tests initialized
 			logging.info("ML/statistical analysis computations completed, running unit tests now for overfitting/underfitting risk management.")
+			if hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
+				self.ui.progress_bar.setValue(95)
+				self.ui.set_splash_text()
+			QApplication.processEvents()
 			proceed = self.end_of_sap_guard()
 			# Cache results on the UI so results() can pick them up
 			try:

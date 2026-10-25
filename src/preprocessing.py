@@ -273,9 +273,6 @@ class Preprocessor:
             logging.info(f"DTW alignment complete. Distance: {distance}")
             aligned = np.interp(np.arange(len(ref)), [p[1] for p in path], [query[p[1]] for p in path])
             
-            if self.ui is not None and hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-                self.ui.progress_bar.setValue(60)
-            
             if self.ui is not None and hasattr(self.ui, 'set_splash_text'):
                 self.ui.set_splash_text()
             QApplication.processEvents()
@@ -596,8 +593,6 @@ class Preprocessor:
 
             out = np.full_like(y, np.nan, dtype=float)
             out[mask] = fitted
-            if self.ui is not None and hasattr(self.ui, 'progress_bar') and self.ui.progress_bar is not None:
-                self.ui.progress_bar.setValue(50)
             if self.ui is not None and hasattr(self.ui, 'set_splash_text'):
                 self.ui.set_splash_text()
             QApplication.processEvents()

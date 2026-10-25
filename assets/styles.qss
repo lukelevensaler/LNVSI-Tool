@@ -245,10 +245,9 @@ QLabel#progressLabel {
     font-weight: bold;
     text-align: center;
     color: #052651;
-    padding: 8px 16px;
+    padding: 4px 16px;
     background: transparent;
     border: transparent;
-    margin-bottom: 16px;
 }
 
 /* MESSAGE BOXES */
