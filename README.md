@@ -3,6 +3,10 @@
 
 A PyQt6-based GUI application for analyzing spectrophotometry data from Levensaler Immobilized Metal Chelate Affinity Labelling Assay (LIMCALA)-based marine Neogastropod venomic analysis with the SAP classical machine learning-based Levensaler Neogastropod Venomic Similarity Indexing (LNVSI) algorithm
 
+> [!IMPORTANT]
+> This repository is part of a failed attempt to create a new assay for conotoxin-like peptide screening based off of metal-thiolate labelling
+> Preprint rejected after peer review from Scientific Reports: https://doi.org/10.21203/rs.3.rs-10988105/v1
+
 ## Features
 
 - PyQt6 GUI
